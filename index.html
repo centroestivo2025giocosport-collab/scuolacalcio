@@ -1,0 +1,2899 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validatore Capitolato - Scuola Calcio</title>
+    <style>
+        /* ===============================
+           CSS FOUNDATION & THEME
+           =============================== */
+        
+        /* Reset e Base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Palette ESATTA dal capitolato (Cap. 5) */
+            --neutral-bg: #F4F6F5;      /* Sfondo Neutro - Bianco sporco/Grigio */
+            --text-primary: #1E3E3E;    /* Testo Principale - Verde Notte/Antracite */
+            --color-primary: #365A5A;   /* Colore Primario - Verde Petrolio/Societario */
+            --accent-alert: #F34044;    /* Accento/Allerta - Rosso Vibrante */
+            
+            /* Estensioni controllate per funzionalità */
+            --primary-light: #4A6E6E;
+            --primary-dark: #2A4E4E;
+            --neutral-light: #FFFFFF;
+            --neutral-border: #D8DAD9;
+            --text-secondary: #4A5E5E;
+            
+            /* Spaziature geometriche */
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 1rem;
+            --spacing-md: 1.5rem;
+            --spacing-lg: 2rem;
+            --spacing-xl: 3rem;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--neutral-bg);
+            color: var(--text-primary);
+            line-height: 1.5;
+            font-size: 16px;
+        }
+
+        /* ===============================
+           LAYOUT PRINCIPALE
+           =============================== */
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-sm);
+        }
+
+        /* Header - Stile geometrico squadrato */
+        .header {
+            background: var(--color-primary);
+            color: var(--neutral-light);
+            padding: var(--spacing-sm) 0;
+            margin-bottom: var(--spacing-md);
+            /* Ombreggiatura discreta come da capitolato */
+            box-shadow: 0 1px 3px rgba(54, 90, 90, 0.2);
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .header p {
+            text-align: center;
+            margin-top: var(--spacing-xs);
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        /* ===============================
+           ACCORDION COMPONENTI - MOBILE FIRST
+           =============================== */
+        
+        .accordion {
+            background: var(--neutral-light);
+            border: 1px solid var(--neutral-border);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .accordion-header {
+            background: var(--color-primary);
+            color: var(--neutral-light);
+            padding: var(--spacing-sm);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+
+        .accordion-header:hover {
+            background: var(--primary-dark);
+        }
+
+        .accordion-icon {
+            transition: transform 0.2s ease;
+            font-size: 1.2rem;
+        }
+
+        .accordion.open .accordion-icon {
+            transform: rotate(180deg);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .accordion.open .accordion-content {
+            max-height: 800px;
+        }
+
+        .accordion-inner {
+            padding: var(--spacing-sm);
+        }
+
+        /* Navigation Accordion */
+        .nav-tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1px;
+            background: var(--neutral-border);
+        }
+
+        .nav-tab {
+            background: var(--neutral-light);
+            border: none;
+            padding: var(--spacing-sm);
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        .nav-tab:hover {
+            background: var(--neutral-bg);
+            color: var(--text-primary);
+        }
+
+        .nav-tab.active {
+            background: var(--color-primary);
+            color: var(--neutral-light);
+            border-bottom: 2px solid var(--accent-alert);
+        }
+
+        .nav-tab.completed::after {
+            content: " ✓";
+            color: var(--accent-alert);
+            font-weight: bold;
+        }
+
+        /* Progress Bar - Lineare */
+        .progress-bar {
+            background: var(--neutral-border);
+            height: 4px;
+            position: relative;
+            margin-top: var(--spacing-xs);
+        }
+
+        .progress-fill {
+            background: var(--color-primary);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* Info Notice Accordion */
+        .info-content {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+
+        .info-content p {
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .info-content strong {
+            color: var(--color-primary);
+        }
+
+        /* ===============================
+           COMPONENTI SEZIONI - GEOMETRICI
+           =============================== */
+        
+        .section {
+            display: none;
+            background: var(--neutral-light);
+            /* Geometria squadrata con ombreggiatura discreta */
+            border: 1px solid var(--neutral-border);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-md);
+            /* Ombreggiatura discreta come specificato nel capitolato */
+            box-shadow: 0 1px 4px rgba(30, 62, 62, 0.1);
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section-header {
+            border-bottom: 2px solid var(--neutral-border);
+            padding-bottom: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .section-title {
+            font-size: 1.6rem;
+            color: var(--color-primary);
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+            letter-spacing: 0.3px;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Contenuto Esplicativo - Stile lineare */
+        .explanation {
+            background: var(--neutral-bg);
+            padding: var(--spacing-md);
+            /* Bordo geometrico senza arrotondamenti */
+            border-left: 4px solid var(--color-primary);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .explanation h3 {
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-sm);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .explanation p {
+            margin-bottom: var(--spacing-sm);
+            text-align: justify;
+        }
+
+        .explanation ul {
+            margin-left: var(--spacing-md);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .explanation li {
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .explanation strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* ===============================
+           COMPONENTI FORM - GEOMETRICI
+           =============================== */
+        
+        .questions-container {
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .questions-title {
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-md);
+            font-weight: 600;
+            border-bottom: 1px solid var(--neutral-border);
+            padding-bottom: var(--spacing-xs);
+        }
+
+        .question-block {
+            background: var(--neutral-light);
+            /* Geometria squadrata con bordi netti */
+            border: 1px solid var(--neutral-border);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .question-block:hover {
+            /* Ombreggiatura minima e discreta */
+            box-shadow: 0 1px 2px rgba(54, 90, 90, 0.1);
+        }
+
+        .question-label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-sm);
+            font-size: 0.95rem;
+        }
+
+        .question-input {
+            width: 100%;
+            padding: var(--spacing-sm);
+            /* Bordi geometrici squadrati */
+            border: 2px solid var(--neutral-border);
+            background: var(--neutral-light);
+            font-size: 0.9rem;
+            transition: border-color 0.2s ease;
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+            /* NO arrotondamenti */
+        }
+
+        .question-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            background: var(--neutral-bg);
+        }
+
+        .question-input.filled {
+            border-color: var(--color-primary);
+            background: var(--neutral-bg);
+        }
+
+        /* Campo Commenti Liberi */
+        .comments-section {
+            border-top: 2px solid var(--neutral-border);
+            padding-top: var(--spacing-lg);
+            margin-top: var(--spacing-lg);
+        }
+
+        .comments-title {
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-sm);
+            font-weight: 600;
+        }
+
+        .comments-description {
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-md);
+            font-size: 0.9rem;
+        }
+
+        /* ===============================
+           CONTROLLI E BOTTONI - GEOMETRICI
+           =============================== */
+        
+        .section-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: var(--spacing-lg);
+            padding-top: var(--spacing-md);
+            border-top: 1px solid var(--neutral-border);
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+        }
+
+        .section-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+            align-items: center;
+        }
+
+        .btn {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: none;
+            /* Geometria squadrata - NO arrotondamenti */
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+            font-size: 0.9rem;
+            letter-spacing: 0.3px;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: var(--neutral-light);
+            border: 1px solid var(--color-primary);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--neutral-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--neutral-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--neutral-border);
+        }
+
+        .completion-status {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .completion-status::before {
+            content: "💬 ";
+        }
+
+        /* Status invio per sezione */
+        .send-status {
+            border: 1px solid;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: var(--spacing-sm);
+            margin-top: var(--spacing-sm);
+            text-align: center;
+        }
+
+        /* ===============================
+           RESPONSIVE DESIGN - MOBILE OTTIMIZZATO
+           =============================== */
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: var(--spacing-xs);
+            }
+
+            .header h1 {
+                font-size: 1.4rem;
+            }
+
+            .header p {
+                font-size: 0.95rem;
+            }
+
+            /* Accordion mobile ottimizzato */
+            .accordion-header {
+                font-size: 1.1rem;
+                padding: var(--spacing-md) var(--spacing-sm);
+            }
+
+            .nav-tabs {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1px;
+            }
+
+            .nav-tab {
+                font-size: 0.8rem;
+                padding: var(--spacing-sm) var(--spacing-xs);
+                line-height: 1.2;
+            }
+
+            /* Testi sezioni più grandi per mobile */
+            .section {
+                padding: var(--spacing-md) var(--spacing-sm);
+                font-size: 1.05rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+                line-height: 1.3;
+            }
+
+            .section-subtitle {
+                font-size: 1rem;
+            }
+
+            .explanation {
+                font-size: 1.05rem;
+                padding: var(--spacing-md);
+            }
+
+            .explanation h3 {
+                font-size: 1.2rem;
+                margin-bottom: var(--spacing-sm);
+            }
+
+            .explanation p {
+                font-size: 1.05rem;
+                line-height: 1.6;
+                margin-bottom: var(--spacing-md);
+            }
+
+            .explanation li {
+                font-size: 1.05rem;
+                line-height: 1.5;
+                margin-bottom: var(--spacing-sm);
+            }
+
+            .questions-title {
+                font-size: 1.2rem;
+            }
+
+            .question-label {
+                font-size: 1rem;
+                line-height: 1.4;
+            }
+
+            .question-input {
+                font-size: 1rem;
+                min-height: 90px;
+                padding: var(--spacing-sm);
+            }
+
+            .comments-title {
+                font-size: 1.1rem;
+            }
+
+            .comments-description {
+                font-size: 1rem;
+            }
+
+            .section-controls {
+                flex-direction: column;
+                gap: var(--spacing-md);
+                align-items: stretch;
+            }
+
+            .section-actions {
+                order: 1;
+                width: 100%;
+                flex-direction: column;
+                gap: var(--spacing-sm);
+            }
+
+            .completion-status {
+                order: 0;
+                text-align: center;
+                font-size: 0.95rem;
+            }
+
+            .btn {
+                width: 100%;
+                padding: var(--spacing-md);
+                font-size: 1rem;
+            }
+
+            /* Info content mobile */
+            .info-content {
+                font-size: 1.05rem;
+                line-height: 1.6;
+            }
+        }
+
+        /* ===============================
+           UTILITIES
+           =============================== */
+        
+        .text-center { text-align: center; }
+        .text-small { font-size: 0.85rem; }
+        .text-muted { color: var(--text-secondary); }
+        .mb-lg { margin-bottom: var(--spacing-lg); }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <h1>🏆 Validatore Capitolato - Giocosport Scuola Calcio</h1>
+            <p>Esplora e valida ogni aspetto del progetto proposto per la gestione digitale</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- NAVIGAZIONE ACCORDION -->
+        <div class="accordion" id="nav-accordion">
+            <div class="accordion-header" onclick="toggleAccordion('nav-accordion')">
+                <span>🧭 Navigazione Sezioni</span>
+                <span class="accordion-icon">▼</span>
+            </div>
+            <div class="accordion-content">
+                <div class="accordion-inner">
+                    <div class="nav-tabs">
+                        <button class="nav-tab active" data-section="1">1. Obiettivi</button>
+                        <button class="nav-tab" data-section="2">2. Architettura</button>
+                        <button class="nav-tab" data-section="3">3. Iscrizioni</button>
+                        <button class="nav-tab" data-section="4">4. Amministrazione</button>
+                        <button class="nav-tab" data-section="5">5. Gestione Sportiva</button>
+                        <button class="nav-tab" data-section="6">6. Strumenti Allenatori</button>
+                        <button class="nav-tab" data-section="7">7. Gestione Fiscale</button>
+                        <button class="nav-tab" data-section="8">8. Sicurezza</button>
+                        <button class="nav-tab" data-section="9">9. Design</button>
+                        <button class="nav-tab" data-section="10">10. Implementazione</button>
+                        <button class="nav-tab" data-section="11">11. Funzionalità Extra</button>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ISTRUZIONI ACCORDION -->
+        <div class="accordion" id="info-accordion">
+            <div class="accordion-header" onclick="toggleAccordion('info-accordion')">
+                <span>📋 Istruzioni per l'uso</span>
+                <span class="accordion-icon">▼</span>
+            </div>
+            <div class="accordion-content">
+                <div class="accordion-inner">
+                    <div class="info-content">
+                        <p><strong>📌 Come funziona:</strong> Le risposte alle domande sono <strong>completamente facoltative</strong>. 
+                        Puoi navigare liberamente tra le sezioni, rispondere solo alle domande che ritieni rilevanti 
+                        per la tua realtà, e saltare quelle che non ti interessano.</p>
+                        
+                        <p><strong>💾 Salvataggio automatico:</strong> Tutte le tue risposte vengono <strong>salvate automaticamente</strong> 
+                        mentre scrivi. Puoi chiudere e riprendere la validazione in qualsiasi momento.</p>
+                        
+                        <p><strong>📤 Invio sezione per sezione:</strong> Ogni sezione ha il proprio pulsante <strong>"📤 Invia Sezione X"</strong>. 
+                        Puoi inviare le sezioni che hai completato <strong>nell'ordine che preferisci</strong>, 
+                        senza dover aspettare di finire tutto. Le tue risposte verranno inviate immediatamente 
+                        al sistema di raccolta dati.</p>
+                        
+                        <p><strong>🎯 Obiettivo:</strong> Esplorare il progetto e fornire feedback utile secondo le tue esigenze, 
+                        senza vincoli o obblighi di completezza.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===============================
+             SEZIONE 1: OBIETTIVI E BENEFICI
+             =============================== -->
+        <div class="section active" id="section-1">
+            <div class="section-header">
+                <h2 class="section-title">🎯 Obiettivi e Benefici del Progetto</h2>
+                <p class="section-subtitle">Comprendi la visione generale e i vantaggi della soluzione proposta</p>
+            </div>
+
+            <div class="explanation">
+                <h3>Che cosa risolverà questo progetto?</h3>
+                <p>
+                    Attualmente, molte scuole calcio si trovano a gestire le informazioni in modo frammentato: 
+                    alcuni dati sono su fogli Excel sparsi nei computer, altri su carta negli archivi, 
+                    le comunicazioni importanti viaggiano via WhatsApp o telefonate che poi si dimenticano, 
+                    e spesso capita che la stessa informazione sia scritta in posti diversi con versioni diverse.
+                </p>
+                <p>
+                    <strong>Il problema principale</strong> è che quando serve un'informazione urgente 
+                    (ad esempio: "Qual è il contatto di emergenza di Mario Rossi?" oppure "Chi non ha ancora pagato la quota?") 
+                    bisogna perdere tempo a cercare in più posti, e non si è mai sicuri di avere l'informazione più aggiornata.
+                </p>
+
+                <h3>La soluzione proposta</h3>
+                <p>
+                    Il progetto prevede la creazione di un <strong>sistema unico e centralizzato</strong> 
+                    dove tutti i dati della scuola calcio vivranno in un posto solo. Questo significa:
+                </p>
+                <ul>
+                    <li><strong>Tutte le informazioni degli atleti</strong> (dati personali, contatti genitori, certificati medici, pagamenti) saranno in un unico posto</li>
+                    <li><strong>La segreteria</strong> potrà trovare qualsiasi informazione in pochi secondi, senza dover cercare tra fogli e archivi</li>
+                    <li><strong>Gli allenatori</strong> avranno accesso immediato ai dati che servono sul campo (contatti di emergenza, informazioni sanitarie importanti)</li>
+                    <li><strong>I responsabili tecnici</strong> potranno organizzare squadre e controllare chi è presente agli allenamenti</li>
+                    <li><strong>Nessun dato andrà perso</strong> perché tutto sarà sempre salvato e sicuro</li>
+                </ul>
+
+                <h3>Benefici concreti per la vostra operatività</h3>
+                <p>
+                    <strong>Risparmio di tempo:</strong> Quello che oggi richiede 10 minuti di ricerca, 
+                    domani si farà in 30 secondi. <br>
+                    <strong>Meno errori:</strong> Non ci saranno più versioni diverse dello stesso dato. <br>
+                    <strong>Maggiore sicurezza:</strong> I dati saranno protetti e accessibili solo a chi deve vederli. <br>
+                    <strong>Professionalità:</strong> Documenti generati automaticamente e sempre precisi.
+                </p>
+            </div>
+
+            <div class="questions-container">
+                <h3 class="questions-title">💭 Domande di Valutazione</h3>
+                
+                <div class="question-block">
+                    <label class="question-label" for="question-1-1">
+                        1. Come gestite attualmente i dati degli atleti nella vostra scuola calcio?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-1-1" 
+                        placeholder="Descrivi il vostro metodo attuale (es: fogli Excel, archivi cartacei, app specifiche...)"
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-1-2">
+                        2. Descrivete il vostro flusso tipico quando dovete trovare un'informazione specifica su un atleta.
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-1-2" 
+                        placeholder="Ad esempio: cercare il contatto di un genitore, verificare se è in regola con i pagamenti, controllare scadenze documenti..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-1-3">
+                        3. Quante persone diverse nella vostra organizzazione hanno accesso ai dati degli atleti?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-1-3" 
+                        placeholder="Raccontate chi può accedere a quali informazioni e come è organizzata questa suddivisione..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-1-4">
+                        4. Come avviene la comunicazione di informazioni importanti tra staff, segreteria e allenatori?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-1-4" 
+                        placeholder="Descrivete i vostri canali e modalità di comunicazione interna (WhatsApp, email, telefonate, riunioni...)..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-1-5">
+                        5. Quale aspetto della gestione dati trovate più semplice e funzionale nella vostra organizzazione attuale?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-1-5" 
+                        placeholder="Raccontate cosa funziona bene nel vostro metodo attuale, cosa vi piace e vorreste mantenere..."
+                        rows="3"
+                    ></textarea>
+                </div>
+            </div>
+
+            <div class="comments-section">
+                <h3 class="comments-title">📝 Osservazioni Aggiuntive</h3>
+                <p class="comments-description">
+                    Usa questo spazio per qualsiasi riflessione, dubbio o idea non coperta dalle domande precedenti
+                </p>
+                <textarea 
+                    class="question-input" 
+                    id="comments-1" 
+                    placeholder="Scrivi qui eventuali considerazioni aggiuntive sulla sezione obiettivi e benefici..."
+                    rows="5"
+                ></textarea>
+            </div>
+
+            <div class="section-controls">
+                <div class="completion-status" id="completion-1">
+                    Risposte inserite: 0/5
+                </div>
+                <div class="section-actions">
+                    <button class="btn btn-primary" onclick="sendSection(1)" id="send-btn-1">
+                        📤 Invia Sezione 1
+                    </button>
+                    <button class="btn btn-secondary" onclick="nextSection()">
+                        Sezione Successiva →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status invio sezione -->
+            <div id="send-status-1" class="send-status" style="display: none;">
+            </div>
+        </div>
+
+        <!-- ===============================
+             SEZIONE 2: ARCHITETTURA TECNICA
+             =============================== -->
+        <div class="section" id="section-2">
+            <div class="section-header">
+                <h2 class="section-title">🏗️ Architettura Tecnica Proposta</h2>
+                <p class="section-subtitle">Comprendi le tecnologie e l'infrastruttura su cui si baserebbe il sistema</p>
+            </div>
+
+            <div class="explanation">
+                <h3>Su cosa si basa tecnicamente il progetto?</h3>
+                <p>
+                    Il sistema proposto utilizza esclusivamente <strong>strumenti Google</strong> che probabilmente 
+                    conoscete già: Gmail, Google Drive, Google Sheets (i "fogli di calcolo online"). 
+                    L'idea è sfruttare questi strumenti che Google offre gratuitamente, ma organizzarli 
+                    in modo intelligente per farli funzionare insieme come un sistema unico.
+                </p>
+
+                <h3>Come funzionerebbe concretamente?</h3>
+                <p>
+                    Immaginate il sistema come <strong>una ruota con il centro e i raggi</strong>:
+                </p>
+                <ul>
+                    <li><strong>Il centro (cervello del sistema)</strong>: Un programma invisibile che coordina tutto e fa i calcoli</li>
+                    <li><strong>I raggi (strumenti che vedrete)</strong>: 
+                        <ul>
+                            <li>Google Sheets per conservare tutti i dati in tabelle organizzate</li>
+                            <li>Google Drive per archiviare documenti e file</li>
+                            <li>Google Forms per raccogliere iscrizioni online</li>
+                            <li>Un generatore automatico di documenti PDF (ricevute, moduli, etc.)</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <h3>L'interfaccia che usereste quotidianamente</h3>
+                <p>
+                    Invece di lavorare direttamente su fogli Google (che può essere confusionario), 
+                    avreste <strong>un'interfaccia semplice e pulita</strong> - una sorta di "cruscotto" 
+                    con bottoni chiari, menu ordinati e tutto organizzato per le vostre attività.
+                </p>
+                <p>
+                    Questa interfaccia funzionerebbe su qualsiasi dispositivo: computer della segreteria, 
+                    tablet dell'allenatore, smartphone del responsabile tecnico. 
+                    Non serve installare nulla, si apre semplicemente nel browser.
+                </p>
+
+                <h3>Vantaggi di questa scelta tecnologica</h3>
+                <p>
+                    <strong>Nessun costo aggiuntivo:</strong> Google offre questi strumenti gratuitamente. <br>
+                    <strong>Sempre aggiornato:</strong> Google si occupa della manutenzione e sicurezza. <br>
+                    <strong>Accessibile ovunque:</strong> Funziona da qualsiasi posto con internet. <br>
+                    <strong>Backup automatico:</strong> Google salva automaticamente tutto sui loro server sicuri.
+                </p>
+
+                <h3>Cosa serve dal vostro lato</h3>
+                <p>
+                    L'unico requisito è avere <strong>un account Google</strong> (come quello che usate per Gmail) 
+                    e una connessione internet. Non servono computer potenti, software costosi o competenze tecniche particolari.
+                </p>
+            </div>
+
+            <div class="questions-container">
+                <h3 class="questions-title">💭 Domande di Valutazione</h3>
+                
+                <div class="question-block">
+                    <label class="question-label" for="question-2-1">
+                        1. Che strumenti digitali utilizzate attualmente per gestire i dati della scuola calcio?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-2-1" 
+                        placeholder="Elencare software, app, piattaforme online che usate (es: Excel, Google Drive, WhatsApp Business, gestionali specifici...)"
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-2-2">
+                        2. Avete già esperienza con gli strumenti Google (Gmail, Drive, Sheets, Forms)?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-2-2" 
+                        placeholder="Descrivete il livello di familiarità del vostro staff con questi strumenti..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-2-3">
+                        3. Chi si occupa attualmente degli aspetti tecnici e informatici nella vostra organizzazione?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-2-3" 
+                        placeholder="Raccontate se avete una persona di riferimento per problemi tecnici, oppure come vi organizzate..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-2-4">
+                        4. Che tipo di dispositivi usano abitualmente segreteria, allenatori e dirigenti?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-2-4" 
+                        placeholder="Computer fissi, portatili, tablet, smartphone... e che sistemi operativi (Windows, Mac, Android, iPhone...)"
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-2-5">
+                        5. Come gestite attualmente il backup e la sicurezza dei vostri dati?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-2-5" 
+                        placeholder="Descrivete le vostre attuali procedure per proteggere e salvare i dati importanti..."
+                        rows="3"
+                    ></textarea>
+                </div>
+            </div>
+
+            <div class="comments-section">
+                <h3 class="comments-title">📝 Osservazioni Aggiuntive</h3>
+                <p class="comments-description">
+                    Usa questo spazio per qualsiasi riflessione, dubbio o idea non coperta dalle domande precedenti
+                </p>
+                <textarea 
+                    class="question-input" 
+                    id="comments-2" 
+                    placeholder="Scrivi qui eventuali considerazioni aggiuntive sull'architettura tecnica proposta..."
+                    rows="5"
+                ></textarea>
+            </div>
+
+            <div class="section-controls">
+                <button class="btn btn-secondary" onclick="prevSection()">
+                    ← Sezione Precedente
+                </button>
+                <div class="completion-status" id="completion-2">
+                    Risposte inserite: 0/5
+                </div>
+                <div class="section-actions">
+                    <button class="btn btn-primary" onclick="sendSection(2)" id="send-btn-2">
+                        📤 Invia Sezione 2
+                    </button>
+                    <button class="btn btn-secondary" onclick="nextSection()">
+                        Sezione Successiva →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status invio sezione -->
+            <div id="send-status-2" class="send-status" style="display: none;">
+            </div>
+        </div>
+
+        <!-- ===============================
+             SEZIONE 3: GESTIONE ISCRIZIONI
+             =============================== -->
+        <div class="section" id="section-3">
+            <div class="section-header">
+                <h2 class="section-title">📝 Gestione Iscrizioni e Anagrafica</h2>
+                <p class="section-subtitle">Scopri i tre modi diversi proposti per gestire l'iscrizione di nuovi atleti</p>
+            </div>
+
+            <div class="explanation">
+                <h3>Come funzionerebbe l'iscrizione di un nuovo atleta?</h3>
+                <p>
+                    Il sistema proposto offre <strong>tre modalità diverse</strong> per iscrivere un nuovo atleta, 
+                    in modo da adattarsi alle diverse situazioni e preferenze delle famiglie. 
+                    Ogni modalità porta allo stesso risultato finale: avere tutti i dati dell'atleta 
+                    organizzati nel sistema e i documenti necessari firmati e archiviati.
+                </p>
+
+                <h3>📋 Modalità 1: Iscrizione Assistita in Sede</h3>
+                <p>
+                    <strong>Quando si usa:</strong> Il genitore viene direttamente in segreteria per iscrivere il figlio.
+                </p>
+                <p>
+                    <strong>Come funziona:</strong> L'operatore della segreteria apre il sistema sul computer, 
+                    e insieme al genitore compila una scheda digitale con tutti i dati necessari 
+                    (nome, cognome, data di nascita, contatti famiglia, informazioni sanitarie, ecc.). 
+                    Una volta inseriti tutti i dati, il sistema genera automaticamente un modulo PDF 
+                    già compilato con le informazioni appena inserite. 
+                    Il genitore lo controlla, lo firma subito, e l'iscrizione è completata.
+                </p>
+
+                <h3>🏠 Modalità 2: Pre-compilazione da Casa</h3>
+                <p>
+                    <strong>Quando si usa:</strong> Il genitore preferisce compilare i dati con calma da casa.
+                </p>
+                <p>
+                    <strong>Come funziona:</strong> La segreteria invia al genitore un link a un modulo online. 
+                    Il genitore lo compila da casa quando ha tempo, inserendo tutti i dati necessari. 
+                    Il sistema mette temporaneamente questi dati "in attesa" e avvisa la segreteria 
+                    che c'è una nuova pre-iscrizione da controllare. L'operatore verifica che tutto sia corretto 
+                    e stampa il modulo già compilato. Quando il genitore viene in sede, 
+                    deve solo firmare il documento e l'operatore completa l'iscrizione definitiva.
+                </p>
+
+                <h3>📄 Modalità 3: Recupero da Modulo Cartaceo</h3>
+                <p>
+                    <strong>Quando si usa:</strong> Il genitore arriva con un modulo già compilato a mano.
+                </p>
+                <p>
+                    <strong>Come funziona:</strong> L'operatore riceve il modulo cartaceo firmato dal genitore 
+                    e trasferisce manualmente tutte le informazioni nel sistema digitale. 
+                    In questo modo, anche se l'iscrizione è avvenuta in modo tradizionale, 
+                    tutti i dati finiscono comunque organizzati nel sistema insieme a quelli degli altri atleti.
+                </p>
+
+                <h3>Il risultato finale</h3>
+                <p>
+                    Indipendentemente dalla modalità scelta, alla fine di ogni iscrizione:
+                </p>
+                <ul>
+                    <li>Tutti i dati dell'atleta sono nel sistema unico e organizzato</li>
+                    <li>Esiste un documento cartaceo firmato dal genitore</li>
+                    <li>La segreteria può immediatamente trovare qualsiasi informazione sull'atleta</li>
+                    <li>Il sistema è pronto per gestire pagamenti, presenze e altre attività</li>
+                </ul>
+            </div>
+
+            <div class="questions-container">
+                <h3 class="questions-title">💭 Domande di Valutazione</h3>
+                
+                <div class="question-block">
+                    <label class="question-label" for="question-3-1">
+                        1. Come gestite attualmente le nuove iscrizioni nella vostra scuola calcio?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-3-1" 
+                        placeholder="Descrivete il vostro processo attuale dall'arrivo del genitore interessato fino alla conclusione dell'iscrizione..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-3-2">
+                        2. Che tipo di documentazione e informazioni richiedete alle famiglie per iscrivere un atleta?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-3-2" 
+                        placeholder="Elencate documenti, dati, autorizzazioni, certificati che servono per completare un'iscrizione..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-3-3">
+                        3. Chi si occupa di raccogliere e organizzare i documenti di iscrizione nel vostro staff?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-3-3" 
+                        placeholder="Raccontate i ruoli e le responsabilità delle persone coinvolte nel processo di iscrizione..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-3-4">
+                        4. Come preferiscono i genitori interagire con voi per le questioni burocratiche?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-3-4" 
+                        placeholder="Preferiscono venire di persona, telefonare, mandare email, WhatsApp, o altri canali? Che abitudini avete notato..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-3-5">
+                        5. Quanto tempo dedicate mediamente a processare ogni nuova iscrizione dall'inizio alla fine?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-3-5" 
+                        placeholder="Considerando tempo con il genitore, compilazione documenti, archiviazione, inserimento dati..."
+                        rows="3"
+                    ></textarea>
+                </div>
+            </div>
+
+            <div class="comments-section">
+                <h3 class="comments-title">📝 Osservazioni Aggiuntive</h3>
+                <p class="comments-description">
+                    Usa questo spazio per qualsiasi riflessione, dubbio o idea non coperta dalle domande precedenti
+                </p>
+                <textarea 
+                    class="question-input" 
+                    id="comments-3" 
+                    placeholder="Scrivi qui eventuali considerazioni aggiuntive sulla gestione delle iscrizioni..."
+                    rows="5"
+                ></textarea>
+            </div>
+
+            <div class="section-controls">
+                <button class="btn btn-secondary" onclick="prevSection()">
+                    ← Sezione Precedente
+                </button>
+                <div class="completion-status" id="completion-3">
+                    Risposte inserite: 0/5
+                </div>
+                <div class="section-actions">
+                    <button class="btn btn-primary" onclick="sendSection(3)" id="send-btn-3">
+                        📤 Invia Sezione 3
+                    </button>
+                    <button class="btn btn-secondary" onclick="nextSection()">
+                        Prossima Sezione →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status invio sezione -->
+            <div id="send-status-3" class="send-status" style="display: none;">
+            </div>
+        </div>
+
+        <!-- ===============================
+             SEZIONE 4: OPERAZIONI AMMINISTRATIVE
+             =============================== -->
+        <div class="section" id="section-4">
+            <div class="section-header">
+                <h2 class="section-title">💼 Operazioni Amministrative Quotidiane</h2>
+                <p class="section-subtitle">Scopri come il sistema gestisce pagamenti, scadenze e attività di segreteria</p>
+            </div>
+
+            <div class="explanation">
+                <h3>Cosa comprende la gestione amministrativa quotidiana?</h3>
+                <p>
+                    Ogni giorno, la segreteria di una scuola calcio deve gestire diverse attività: 
+                    registrare i pagamenti che arrivano dalle famiglie, controllare se ci sono documenti 
+                    in scadenza (certificati medici, autorizzazioni), rispondere a domande dei genitori 
+                    sui conti dei figli, e tenere traccia di chi è in regola con le quote.
+                </p>
+
+                <h3>🏠 La Dashboard: Una Panoramica Immediata</h3>
+                <p>
+                    Quando l'operatore della segreteria accede al sistema, vede subito una 
+                    <strong>"schermata principale"</strong> che riassume la situazione del momento. 
+                    Ad esempio: "12 pagamenti in sospeso", "5 certificati medici in scadenza tra 30 giorni", 
+                    "3 atleti con quote non pagate da più di 2 mesi". 
+                    Cliccando su questi riepiloghi, si va direttamente alla lista specifica 
+                    senza dover cercare tra tutti gli atleti.
+                </p>
+
+                <h3>💳 Scenario Tipico: Registrare un Pagamento</h3>
+                <p>
+                    <strong>La situazione:</strong> Un genitore telefona dicendo "Ho fatto il bonifico per mio figlio Mario".
+                </p>
+                <p>
+                    <strong>Come si risolve:</strong> L'operatore usa la barra di ricerca per trovare "Mario" 
+                    (la ricerca è veloce perché funziona su tutti i dati già caricati). 
+                    Apre la scheda di Mario, va nella sezione "Pagamenti" e clicca "Aggiungi Pagamento". 
+                    Inserisce l'importo, la data e il metodo (bonifico), salva, e il pagamento 
+                    è immediatamente registrato nel sistema. Il contatore dei "pagamenti in sospeso" 
+                    si aggiorna automaticamente.
+                </p>
+
+                <h3>📅 Scenario Tipico: Controllo Scadenze</h3>
+                <p>
+                    <strong>La situazione:</strong> È lunedì mattina e bisogna controllare se ci sono documenti che stanno per scadere.
+                </p>
+                <p>
+                    <strong>Come si risolve:</strong> Nella dashboard c'è la notifica "Certificati in scadenza". 
+                    L'operatore clicca e vede una lista filtrata che mostra solo gli atleti i cui documenti 
+                    scadono nei prossimi 30 giorni, con le date evidenziate. 
+                    Può così contattare le famiglie per tempo per il rinnovo.
+                </p>
+
+                <h3>🔍 Ricerca Rapida e Immediata</h3>
+                <p>
+                    Una delle funzioni più usate quotidianamente è la <strong>ricerca rapida</strong>. 
+                    L'operatore può digitare il nome, cognome, o anche solo parte del nome di un atleta 
+                    e il sistema mostra immediatamente i risultati. La ricerca funziona anche se si sbaglia 
+                    qualche lettera o si ricorda solo parzialmente il nome.
+                </p>
+
+                <h3>📋 Vantaggi per l'operatività quotidiana</h3>
+                <ul>
+                    <li><strong>Informazioni centralizzate:</strong> Non bisogna più cercare tra fogli diversi o cartelle sparse</li>
+                    <li><strong>Notifiche automatiche:</strong> Il sistema avvisa quando c'è qualcosa che richiede attenzione</li>
+                    <li><strong>Ricerca istantanea:</strong> Trovare un atleta specifico richiede pochi secondi</li>
+                    <li><strong>Aggiornamenti in tempo reale:</strong> Ogni modifica è subito visibile e salvata</li>
+                    <li><strong>Storico completo:</strong> Si può vedere tutta la cronologia dei pagamenti e documenti</li>
+                </ul>
+            </div>
+
+            <div class="questions-container">
+                <h3 class="questions-title">💭 Domande di Valutazione</h3>
+                
+                <div class="question-block">
+                    <label class="question-label" for="question-4-1">
+                        1. Come gestite attualmente i pagamenti delle quote nella vostra scuola calcio?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-4-1" 
+                        placeholder="Descrivete il processo dalla ricezione del pagamento alla registrazione, che strumenti usate, come tenete traccia..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-4-2">
+                        2. Che metodi di pagamento accettate dalle famiglie e come li gestite?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-4-2" 
+                        placeholder="Bonifici, contanti, assegni, POS, app di pagamento... e come registrate ogni tipologia..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-4-3">
+                        3. Come monitorate le scadenze dei documenti degli atleti (certificati medici, autorizzazioni, ecc.)?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-4-3" 
+                        placeholder="Raccontate il vostro sistema per ricordare e gestire le scadenze dei documenti..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-4-4">
+                        4. Quanto tempo dedicate ogni settimana alle attività amministrative e di segreteria?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-4-4" 
+                        placeholder="Stimate il tempo per registrazioni pagamenti, controllo scadenze, risposte ai genitori, aggiornamento documenti..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-4-5">
+                        5. Come i genitori vi comunicano di aver effettuato un pagamento o hanno bisogno di informazioni amministrative?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-4-5" 
+                        placeholder="Descrivete i canali di comunicazione più utilizzati dalle famiglie per questioni amministrative..."
+                        rows="4"
+                    ></textarea>
+                </div>
+            </div>
+
+            <div class="comments-section">
+                <h3 class="comments-title">📝 Osservazioni Aggiuntive</h3>
+                <p class="comments-description">
+                    Usa questo spazio per qualsiasi riflessione, dubbio o idea non coperta dalle domande precedenti
+                </p>
+                <textarea 
+                    class="question-input" 
+                    id="comments-4" 
+                    placeholder="Scrivi qui eventuali considerazioni aggiuntive sulle operazioni amministrative..."
+                    rows="5"
+                ></textarea>
+            </div>
+
+            <div class="section-controls">
+                <button class="btn btn-secondary" onclick="prevSection()">
+                    ← Sezione Precedente
+                </button>
+                <div class="completion-status" id="completion-4">
+                    Risposte inserite: 0/5
+                </div>
+                <div class="section-actions">
+                    <button class="btn btn-primary" onclick="sendSection(4)" id="send-btn-4">
+                        📤 Invia Sezione 4
+                    </button>
+                    <button class="btn btn-secondary" onclick="nextSection()">
+                        Prossima Sezione →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status invio sezione -->
+            <div id="send-status-4" class="send-status" style="display: none;">
+            </div>
+        </div>
+
+        <!-- ===============================
+             SEZIONE 5: GESTIONE SPORTIVA
+             =============================== -->
+        <div class="section" id="section-5">
+            <div class="section-header">
+                <h2 class="section-title">⚽ Gestione Sportiva e Squadre</h2>
+                <p class="section-subtitle">Scopri come organizzare squadre, rose e coordinare lo staff tecnico</p>
+            </div>
+
+            <div class="explanation">
+                <h3>Che cosa include la gestione sportiva?</h3>
+                <p>
+                    La parte sportiva comprende tutto quello che riguarda l'organizzazione delle squadre: 
+                    decidere chi gioca in quale categoria, assegnare gli allenatori alle diverse squadre, 
+                    comporre le rose degli atleti, e coordinare il lavoro di tutto lo staff tecnico. 
+                    È il cuore dell'attività sportiva della scuola calcio.
+                </p>
+
+                <h3>👥 Scenario Tipico: Creare una Nuova Squadra</h3>
+                <p>
+                    <strong>La situazione:</strong> È l'inizio della stagione e il Responsabile Tecnico deve organizzare una nuova squadra per la categoria Esordienti.
+                </p>
+                <p>
+                    <strong>Come funzionerebbe:</strong> Il Responsabile Tecnico accede al sistema e va nella sezione "Squadre". 
+                    Clicca "Crea Nuova Squadra" e inserisce il nome (es. "Esordienti 2024/25"). 
+                    Il sistema salva la squadra e la aggiunge all'elenco. 
+                    A questo punto la squadra esiste ma è ancora "vuota" - senza allenatore e senza atleti.
+                </p>
+
+                <h3>🏃‍♂️ Scenario Tipico: Assegnare un Allenatore</h3>
+                <p>
+                    <strong>Come funzionerebbe:</strong> Dalla lista delle squadre, il Responsabile Tecnico seleziona "Esordienti 2024/25" 
+                    e clicca "Assegna Allenatore". Il sistema mostra un elenco di tutti gli allenatori disponibili 
+                    (quelli inseriti nella sezione staff). Il responsabile sceglie l'allenatore giusto, 
+                    conferma, e l'assegnazione è completata.
+                </p>
+
+                <h3>📋 Scenario Tipico: Comporre la Rosa</h3>
+                <p>
+                    <strong>Come funzionerebbe:</strong> Il Responsabile Tecnico clicca "Componi Rosa" sulla squadra Esordienti. 
+                    Si apre una schermata divisa in due parti:
+                </p>
+                <ul>
+                    <li><strong>Sinistra:</strong> Elenco completo di tutti gli atleti della scuola calcio, con possibilità di filtrarli per età, categoria, o cercarne uno specifico</li>
+                    <li><strong>Destra:</strong> La rosa attuale della squadra (inizialmente vuota)</li>
+                </ul>
+                <p>
+                    Il responsabile può filtrare gli atleti (es. "mostra solo i nati nel 2010") e poi selezionarli 
+                    uno a uno per aggiungerli alla rosa. Il sistema li sposta automaticamente dalla lista generale 
+                    alla rosa della squadra. Quando ha finito, clicca "Salva Rosa" e la composizione è completata.
+                </p>
+
+                <h3>🔄 Gestione Dinamica durante la Stagione</h3>
+                <p>
+                    Durante la stagione, il Responsabile Tecnico può modificare le rose in qualsiasi momento: 
+                    spostare un atleta da una squadra all'altra, cambiare l'allenatore di una squadra, 
+                    o creare squadre aggiuntive se arrivano nuovi iscritti. 
+                    Tutte le modifiche sono immediate e visibili a tutto lo staff.
+                </p>
+
+                <h3>👨‍💼 Il Ruolo del Responsabile Tecnico</h3>
+                <p>
+                    Il Responsabile Tecnico ha una visione completa di tutte le squadre e può:
+                </p>
+                <ul>
+                    <li>Vedere quanti atleti ci sono in ogni squadra</li>
+                    <li>Controllare se tutte le squadre hanno un allenatore assegnato</li>
+                    <li>Avere una panoramica generale dell'organizzazione sportiva</li>
+                    <li>Coordinare il lavoro degli allenatori</li>
+                </ul>
+
+                <h3>👥 Vantaggi per l'organizzazione sportiva</h3>
+                <ul>
+                    <li><strong>Visibilità totale:</strong> Si vede immediatamente chi gioca dove e con chi</li>
+                    <li><strong>Flessibilità:</strong> Modifiche rapide senza dover rifare elenchi cartacei</li>
+                    <li><strong>Coordinamento:</strong> Tutti sanno sempre qual è la composizione aggiornata delle squadre</li>
+                    <li><strong>Controllo:</strong> Nessun atleta può essere "dimenticato" o non assegnato</li>
+                </ul>
+            </div>
+
+            <div class="questions-container">
+                <h3 class="questions-title">💭 Domande di Valutazione</h3>
+                
+                <div class="question-block">
+                    <label class="question-label" for="question-5-1">
+                        1. Come organizzate attualmente le squadre e le categorie nella vostra scuola calcio?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-5-1" 
+                        placeholder="Descrivete il vostro processo per creare squadre, suddividere gli atleti per categoria, organizzare i gruppi..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-5-2">
+                        2. Chi si occupa di decidere la composizione delle squadre e l'assegnazione degli allenatori?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-5-2" 
+                        placeholder="Raccontate i ruoli e le responsabilità nelle decisioni sportive, chi coordina il processo..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-5-3">
+                        3. Come gestite eventuali cambiamenti delle rose durante la stagione?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-5-3" 
+                        placeholder="Spostamenti di atleti tra squadre, nuovi arrivi, cambi di allenatore... come comunicate e registrate i cambiamenti..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-5-4">
+                        4. Che criteri utilizzate per assegnare gli atleti alle diverse squadre?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-5-4" 
+                        placeholder="Età, livello tecnico, richieste dei genitori, equilibrio numerico delle squadre, altri fattori..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-5-5">
+                        5. Come coordinate il lavoro tra i diversi allenatori e lo staff tecnico?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-5-5" 
+                        placeholder="Riunioni, comunicazioni, condivisione informazioni sui ragazzi, coordinamento attività..."
+                        rows="4"
+                    ></textarea>
+                </div>
+            </div>
+
+            <div class="comments-section">
+                <h3 class="comments-title">📝 Osservazioni Aggiuntive</h3>
+                <p class="comments-description">
+                    Usa questo spazio per qualsiasi riflessione, dubbio o idea non coperta dalle domande precedenti
+                </p>
+                <textarea 
+                    class="question-input" 
+                    id="comments-5" 
+                    placeholder="Scrivi qui eventuali considerazioni aggiuntive sulla gestione sportiva..."
+                    rows="5"
+                ></textarea>
+            </div>
+
+            <div class="section-controls">
+                <button class="btn btn-secondary" onclick="prevSection()">
+                    ← Sezione Precedente
+                </button>
+                <div class="completion-status" id="completion-5">
+                    Risposte inserite: 0/5
+                </div>
+                <div class="section-actions">
+                    <button class="btn btn-primary" onclick="sendSection(5)" id="send-btn-5">
+                        📤 Invia Sezione 5
+                    </button>
+                    <button class="btn btn-secondary" onclick="nextSection()">
+                        Prossima Sezione →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status invio sezione -->
+            <div id="send-status-5" class="send-status" style="display: none;">
+            </div>
+        </div>
+
+        <!-- ===============================
+             SEZIONE 6: STRUMENTI ALLENATORI
+             =============================== -->
+        <div class="section" id="section-6">
+            <div class="section-header">
+                <h2 class="section-title">📱 Strumenti per Allenatori</h2>
+                <p class="section-subtitle">Scopri gli strumenti digitali per gestire presenze e situazioni sul campo</p>
+            </div>
+
+            <div class="explanation">
+                <h3>Che strumenti avrebbero gli allenatori?</h3>
+                <p>
+                    Gli allenatori passano la maggior parte del tempo sul campo, con i ragazzi, e spesso hanno bisogno 
+                    di informazioni immediate: verificare un contatto di emergenza, controllare se un atleta ha 
+                    particolari condizioni di salute, o semplicemente registrare chi è presente all'allenamento. 
+                    Il sistema proposto offre strumenti pensati per queste situazioni pratiche.
+                </p>
+
+                <h3>📱 Accesso Mobile: Il Sistema sempre in Tasca</h3>
+                <p>
+                    L'allenatore può accedere al sistema direttamente dal suo smartphone, senza dover andare 
+                    in segreteria o aspettare di essere a casa. Prima dell'allenamento o durante una pausa, 
+                    può aprire la WebApp sul telefono, fare il login, e avere immediatamente accesso 
+                    a tutte le informazioni della sua squadra.
+                </p>
+
+                <h3>🚨 Scenario Tipico: Situazione di Emergenza</h3>
+                <p>
+                    <strong>La situazione:</strong> Durante l'allenamento, un atleta si sente male o si fa male. 
+                    L'allenatore deve contattare immediatamente la famiglia.
+                </p>
+                <p>
+                    <strong>Come si risolve:</strong> L'allenatore apre la WebApp sul telefone, va nella sua rosa, 
+                    trova l'atleta e clicca sulla sua scheda. Immediatamente può vedere:
+                </p>
+                <ul>
+                    <li>I contatti di emergenza (numero di telefono del genitore)</li>
+                    <li>Eventuali informazioni sanitarie rilevanti (allergie, condizioni mediche particolari)</li>
+                    <li>Il medico di fiducia della famiglia</li>
+                </ul>
+                <p>
+                    In pochi secondi ha tutte le informazioni necessarie per gestire la situazione nel modo più appropriato.
+                </p>
+
+                <h3>✅ Scenario Tipico: Registrare le Presenze</h3>
+                <p>
+                    <strong>La situazione:</strong> È la fine dell'allenamento e l'allenatore deve segnare chi era presente.
+                </p>
+                <p>
+                    <strong>Come funzionerebbe:</strong> L'allenatore apre la WebApp e clicca "Registra Presenze". 
+                    Appare la lista completa della sua rosa. Il sistema presuppone che tutti siano presenti 
+                    (perché di solito è così), quindi l'allenatore deve solo toccare i nomi degli atleti 
+                    che erano assenti per cambiare il loro stato. 
+                    Quando ha finito, clicca "Salva" e le presenze sono registrate immediatamente nel sistema.
+                </p>
+
+                <h3>🔍 Consultazione Rapida Atleti</h3>
+                <p>
+                    Dalla sua dashboard personale, l'allenatore vede subito la sua squadra e può:
+                </p>
+                <ul>
+                    <li>Scorrere rapidamente la lista dei suoi atleti</li>
+                    <li>Aprire la scheda di qualsiasi ragazzo per vedere i dettagli</li>
+                    <li>Controllare lo storico delle presenze</li>
+                    <li>Verificare se ci sono note particolari da parte della segreteria</li>
+                </ul>
+
+                <h3>⚡ Vantaggi per il Lavoro Sul Campo</h3>
+                <ul>
+                    <li><strong>Accesso immediato:</strong> Tutte le informazioni sempre disponibili sul telefono</li>
+                    <li><strong>Sicurezza degli atleti:</strong> Contatti di emergenza e informazioni sanitarie a portata di mano</li>
+                    <li><strong>Efficienza:</strong> Registrazione presenze veloce e automatica</li>
+                    <li><strong>Coordinamento:</strong> Le informazioni sono sempre aggiornate e condivise con la segreteria</li>
+                    <li><strong>Professionalità:</strong> Gestione organizzata e tracciabile di tutte le attività</li>
+                </ul>
+
+                <h3>🔒 Privacy e Sicurezza</h3>
+                <p>
+                    Ogni allenatore vede solo le informazioni della propria squadra e solo quelle necessarie 
+                    per la sua attività. I dati sensibili sono protetti e accessibili solo in caso di necessità reale.
+                </p>
+            </div>
+
+            <div class="questions-container">
+                <h3 class="questions-title">💭 Domande di Valutazione</h3>
+                
+                <div class="question-block">
+                    <label class="question-label" for="question-6-1">
+                        1. Come registrate attualmente le presenze degli atleti agli allenamenti?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-6-1" 
+                        placeholder="Descrivete il vostro metodo attuale: fogli carta, app, memoria, registri... e chi si occupa di questa attività..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-6-2">
+                        2. Che tipo di informazioni sui ragazzi gli allenatori hanno bisogno di consultare durante gli allenamenti?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-6-2" 
+                        placeholder="Contatti genitori, informazioni mediche, allergie, note comportamentali, altri dati utili sul campo..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-6-3">
+                        3. Come gestite le situazioni di emergenza o quando serve contattare rapidamente i genitori?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-6-3" 
+                        placeholder="Raccontate la procedura attuale per emergenze, dove trovate i contatti, chi li gestisce..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-6-4">
+                        4. Che dispositivi utilizzano abitualmente i vostri allenatori (smartphone, tablet, etc.)?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-6-4" 
+                        placeholder="Tipo di dispositivi, familiarità con le tecnologie, preferenze d'uso..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-6-5">
+                        5. Come avviene la comunicazione tra allenatori e segreteria per questioni quotidiane?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-6-5" 
+                        placeholder="Aggiornamenti su atleti, comunicazioni importanti, passaggio informazioni, metodi utilizzati..."
+                        rows="4"
+                    ></textarea>
+                </div>
+            </div>
+
+            <div class="comments-section">
+                <h3 class="comments-title">📝 Osservazioni Aggiuntive</h3>
+                <p class="comments-description">
+                    Usa questo spazio per qualsiasi riflessione, dubbio o idea non coperta dalle domande precedenti
+                </p>
+                <textarea 
+                    class="question-input" 
+                    id="comments-6" 
+                    placeholder="Scrivi qui eventuali considerazioni aggiuntive sugli strumenti per allenatori..."
+                    rows="5"
+                ></textarea>
+            </div>
+
+            <div class="section-controls">
+                <button class="btn btn-secondary" onclick="prevSection()">
+                    ← Sezione Precedente
+                </button>
+                <div class="completion-status" id="completion-6">
+                    Risposte inserite: 0/5
+                </div>
+                <div class="section-actions">
+                    <button class="btn btn-primary" onclick="sendSection(6)" id="send-btn-6">
+                        📤 Invia Sezione 6
+                    </button>
+                    <button class="btn btn-secondary" onclick="nextSection()">
+                        Prossima Sezione →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status invio sezione -->
+            <div id="send-status-6" class="send-status" style="display: none;">
+            </div>
+        </div>
+
+        <!-- ===============================
+             SEZIONE 7: GESTIONE FISCALE
+             =============================== -->
+        <div class="section" id="section-7">
+            <div class="section-header">
+                <h2 class="section-title">💰 Gestione Fiscale e Ricevute</h2>
+                <p class="section-subtitle">Scopri come automatizzare la generazione di ricevute e documenti fiscali</p>
+            </div>
+
+            <div class="explanation">
+                <h3>Che cosa include la gestione fiscale?</h3>
+                <p>
+                    Ogni volta che una famiglia paga la quota di iscrizione o altre attività, 
+                    la scuola calcio deve rilasciare una ricevuta fiscalmente valida. 
+                    Questo significa un documento con numerazione progressiva, dati fiscali corretti, 
+                    e tutte le informazioni richieste dalla normativa. 
+                    Attualmente, molte scuole fanno questo lavoro manualmente, perdendo tempo e rischiando errori.
+                </p>
+
+                <h3>🧾 Scenario Tipico: Dalla Registrazione Pagamento alla Ricevuta</h3>
+                <p>
+                    <strong>La situazione:</strong> Un genitore ha pagato la quota mensile e la segreteria ha registrato il pagamento nel sistema (come visto nella sezione amministrativa).
+                </p>
+                <p>
+                    <strong>Come funzionerebbe:</strong> Nella scheda dell'atleta, accanto al pagamento appena registrato, 
+                    compare automaticamente il pulsante "Genera Ricevuta". L'operatore ci clicca sopra e il sistema:
+                </p>
+                <ul>
+                    <li>Assegna automaticamente un <strong>numero di ricevuta progressivo</strong> (es. 145/2024)</li>
+                    <li>Recupera i <strong>dati fiscali del genitore</strong> che paga (codice fiscale, nome, cognome)</li>
+                    <li>Prende i <strong>dettagli del pagamento</strong> (importo, data, causale)</li>
+                    <li>Aggiunge i <strong>dati della scuola calcio</strong> (partita IVA, denominazione, etc.)</li>
+                    <li>Genera automaticamente un <strong>documento PDF</strong> già compilato e pronto per la stampa</li>
+                </ul>
+
+                <h3>🔢 Numerazione Automatica e Anti-Duplicati</h3>
+                <p>
+                    Il sistema tiene traccia automaticamente di tutti i numeri di ricevuta utilizzati. 
+                    Non c'è rischio di saltare numeri o di creare duplicati. 
+                    Una volta generata una ricevuta per un pagamento, il pulsante cambia in "Visualizza Ricevuta N. 145/2024", 
+                    permettendo di ristampare il documento ma non di crearne uno nuovo.
+                </p>
+
+                <h3>📋 Dati Fiscali del Tutore</h3>
+                <p>
+                    Durante l'iscrizione dell'atleta, il sistema raccoglie i dati fiscali del genitore 
+                    che si occupa dei pagamenti (il "tutore fiscale"): nome, cognome, codice fiscale, 
+                    e indirizzo di residenza. Questi dati vengono utilizzati automaticamente 
+                    per compilare le ricevute, senza doverli reinserire ogni volta.
+                </p>
+
+                <h3>⚡ Vantaggi del Sistema Automatizzato</h3>
+                <ul>
+                    <li><strong>Velocità:</strong> Generare una ricevuta richiede 2 click invece di 10 minuti di compilazione manuale</li>
+                    <li><strong>Precisione:</strong> Nessun errore di trascrizione o di calcolo</li>
+                    <li><strong>Conformità normativa:</strong> Numerazione progressiva e dati sempre completi</li>
+                    <li><strong>Archiviazione automatica:</strong> Ogni ricevuta è collegata al pagamento e facilmente ritrovabile</li>
+                    <li><strong>Professionalità:</strong> Documenti sempre identici, puliti e ben formattati</li>
+                </ul>
+
+                <h3>📊 Controllo e Storico</h3>
+                <p>
+                    Il sistema permette di vedere in qualsiasi momento:
+                </p>
+                <ul>
+                    <li>Tutte le ricevute emesse in un periodo</li>
+                    <li>I pagamenti che non hanno ancora ricevuta associata</li>
+                    <li>Lo storico completo per ogni atleta</li>
+                    <li>I totali incassati per categoria di attività</li>
+                </ul>
+
+                <h3>🔒 Sicurezza Fiscale</h3>
+                <p>
+                    Tutti i documenti generati vengono automaticamente archiviati in modo sicuro 
+                    e sono sempre disponibili per controlli, revisioni o richieste da parte delle famiglie. 
+                    Il sistema garantisce la tracciabilità completa di ogni operazione fiscale.
+                </p>
+            </div>
+
+            <div class="questions-container">
+                <h3 class="questions-title">💭 Domande di Valutazione</h3>
+                
+                <div class="question-block">
+                    <label class="question-label" for="question-7-1">
+                        1. Come gestite attualmente l'emissione di ricevute per i pagamenti delle famiglie?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-7-1" 
+                        placeholder="Descrivete il vostro processo attuale: ricevute manuali, software specifici, moduli prestampati, procedure utilizzate..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-7-2">
+                        2. Che dati fiscali raccogliete dalle famiglie al momento dell'iscrizione?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-7-2" 
+                        placeholder="Codici fiscali, partite IVA, indirizzi di fatturazione, altri dati richiesti per la documentazione fiscale..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-7-3">
+                        3. Come gestite la numerazione e l'archiviazione dei documenti fiscali?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-7-3" 
+                        placeholder="Sistema di numerazione progressiva, dove conservate i documenti, come li organizzate, procedure di backup..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-7-4">
+                        4. Quanto tempo dedicate mediamente alla gestione fiscale e delle ricevute?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-7-4" 
+                        placeholder="Tempo per emettere ricevute, aggiornare registri, preparare documenti per commercialista, altre attività fiscali..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-7-5">
+                        5. Che obblighi fiscali avete come ASD/APS e come li gestite?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-7-5" 
+                        placeholder="Rapporti con commercialista, dichiarazioni, registri obbligatori, altre pratiche fiscali che dovete seguire..."
+                        rows="4"
+                    ></textarea>
+                </div>
+            </div>
+
+            <div class="comments-section">
+                <h3 class="comments-title">📝 Osservazioni Aggiuntive</h3>
+                <p class="comments-description">
+                    Usa questo spazio per qualsiasi riflessione, dubbio o idea non coperta dalle domande precedenti
+                </p>
+                <textarea 
+                    class="question-input" 
+                    id="comments-7" 
+                    placeholder="Scrivi qui eventuali considerazioni aggiuntive sulla gestione fiscale..."
+                    rows="5"
+                ></textarea>
+            </div>
+
+            <div class="section-controls">
+                <button class="btn btn-secondary" onclick="prevSection()">
+                    ← Sezione Precedente
+                </button>
+                <div class="completion-status" id="completion-7">
+                    Risposte inserite: 0/5
+                </div>
+                <div class="section-actions">
+                    <button class="btn btn-primary" onclick="sendSection(7)" id="send-btn-7">
+                        📤 Invia Sezione 7
+                    </button>
+                    <button class="btn btn-secondary" onclick="nextSection()">
+                        Prossima Sezione →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status invio sezione -->
+            <div id="send-status-7" class="send-status" style="display: none;">
+            </div>
+        </div>
+
+        <!-- ===============================
+             SEZIONE 8: SICUREZZA E RUOLI
+             =============================== -->
+        <div class="section" id="section-8">
+            <div class="section-header">
+                <h2 class="section-title">🔒 Sicurezza e Gestione Ruoli</h2>
+                <p class="section-subtitle">Scopri come proteggere i dati e gestire l'accesso alle diverse funzioni</p>
+            </div>
+
+            <div class="explanation">
+                <h3>Perché la sicurezza è fondamentale?</h3>
+                <p>
+                    Una scuola calcio gestisce dati sensibili: informazioni personali dei bambini, 
+                    contatti delle famiglie, dati sanitari, situazioni economiche. 
+                    È essenziale che solo le persone autorizzate possano accedere a queste informazioni, 
+                    e che ogni persona veda solo quello che gli serve per il suo lavoro.
+                </p>
+
+                <h3>🔐 Come Funziona l'Accesso al Sistema</h3>
+                <p>
+                    Ogni persona che deve usare il sistema ha le sue <strong>credenziali personali</strong> 
+                    (nome utente e password). Quando si collega, il sistema controlla che sia davvero 
+                    quella persona e gli permette di vedere solo le sezioni e le funzioni 
+                    che sono appropriate per il suo ruolo nella scuola calcio.
+                </p>
+
+                <h3>👥 I Quattro Ruoli Principali</h3>
+                <p>
+                    Il sistema prevede quattro tipi di utente, ognuno con accessi diversi:
+                </p>
+                <ul>
+                    <li><strong>Segreteria:</strong> Vede tutto quello che riguarda iscrizioni, pagamenti, documenti, comunicazioni con le famiglie</li>
+                    <li><strong>Responsabile Tecnico:</strong> Gestisce squadre, rose, coordinamento allenatori, organizzazione sportiva</li>
+                    <li><strong>Allenatore:</strong> Accede solo alla sua squadra, può registrare presenze e consultare informazioni degli atleti che allena</li>
+                    <li><strong>Amministratore:</strong> Ha accesso a tutto il sistema e può gestire gli utenti e i loro permessi</li>
+                </ul>
+
+                <h3>⚙️ Gestione Flessibile dei Permessi</h3>
+                <p>
+                    Oltre ai ruoli base, il sistema permette di dare <strong>permessi aggiuntivi specifici</strong> 
+                    a singole persone. Per esempio: un allenatore senior potrebbe aver bisogno 
+                    di vedere anche i pagamenti, oppure un genitore volontario potrebbe aiutare 
+                    con le iscrizioni. L'amministratore può aggiungere questi permessi 
+                    senza cambiare completamente il ruolo della persona.
+                </p>
+
+                <h3>🛡️ Protezione dei Dati Sanitari</h3>
+                <p>
+                    Le <strong>informazioni mediche degli atleti</strong> (allergie, condizioni particolari) 
+                    sono trattate con un livello di sicurezza ancora più alto. 
+                    Il sistema richiede un consenso esplicito dai genitori per raccogliere 
+                    questi dati e permette di accedervi solo quando è veramente necessario 
+                    (per esempio, agli allenatori durante le attività).
+                </p>
+
+                <h3>📋 Rispetto delle Normative sulla Privacy</h3>
+                <p>
+                    Il sistema è progettato per rispettare il <strong>GDPR</strong> 
+                    (il regolamento europeo sulla protezione dei dati):
+                </p>
+                <ul>
+                    <li>I genitori danno il consenso esplicito per ogni tipo di dato raccolto</li>
+                    <li>Ogni accesso alle informazioni viene registrato automaticamente</li>
+                    <li>I dati vengono conservati solo per il tempo necessario</li>
+                    <li>Le famiglie possono richiedere di vedere o modificare i loro dati</li>
+                </ul>
+
+                <h3>🔧 Controllo e Monitoraggio</h3>
+                <p>
+                    L'amministratore ha un <strong>pannello di controllo</strong> dove può:
+                </p>
+                <ul>
+                    <li>Vedere chi ha accesso al sistema e con quali permessi</li>
+                    <li>Aggiungere, modificare o rimuovere utenti</li>
+                    <li>Controllare il registro di tutte le modifiche ai permessi</li>
+                    <li>Monitorare l'utilizzo del sistema per individuare eventuali problemi</li>
+                </ul>
+
+                <h3>🔄 Sicurezza Tecnica</h3>
+                <p>
+                    Dal punto di vista tecnico, il sistema utilizza:
+                </p>
+                <ul>
+                    <li><strong>Password protette:</strong> Non vengono mai salvate in chiaro</li>
+                    <li><strong>Sessioni sicure:</strong> Disconnessione automatica dopo inattività</li>
+                    <li><strong>Backup automatici:</strong> I dati vengono salvati regolarmente</li>
+                    <li><strong>Accesso sicuro:</strong> Connessioni protette e verificate</li>
+                </ul>
+            </div>
+
+            <div class="questions-container">
+                <h3 class="questions-title">💭 Domande di Valutazione</h3>
+                
+                <div class="question-block">
+                    <label class="question-label" for="question-8-1">
+                        1. Come gestite attualmente l'accesso alle informazioni degli atleti nella vostra organizzazione?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-8-1" 
+                        placeholder="Descrivete chi può accedere a quali informazioni, se usate password o altri sistemi di protezione..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-8-2">
+                        2. Che ruoli e responsabilità hanno le diverse persone del vostro staff?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-8-2" 
+                        placeholder="Segreteria, allenatori, dirigenti, responsabili... e che tipo di accesso ai dati ha ognuno..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-8-3">
+                        3. Come raccogliete e gestite i consensi dei genitori per il trattamento dei dati dei ragazzi?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-8-3" 
+                        placeholder="Moduli privacy, consensi specifici, informazioni sanitarie, uso immagini, procedure attuali..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-8-4">
+                        4. Avete mai avuto problemi di privacy o sicurezza nella gestione dei dati?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-8-4" 
+                        placeholder="Episodi di accesso non autorizzato, perdita dati, richieste di chiarimento da parte dei genitori..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-8-5">
+                        5. Chi si occupa attualmente degli aspetti legali e della privacy nella vostra scuola calcio?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-8-5" 
+                        placeholder="Responsabile della privacy, consulente esterno, presidente, come sono organizzati questi aspetti..."
+                        rows="3"
+                    ></textarea>
+                </div>
+            </div>
+
+            <div class="comments-section">
+                <h3 class="comments-title">📝 Osservazioni Aggiuntive</h3>
+                <p class="comments-description">
+                    Usa questo spazio per qualsiasi riflessione, dubbio o idea non coperta dalle domande precedenti
+                </p>
+                <textarea 
+                    class="question-input" 
+                    id="comments-8" 
+                    placeholder="Scrivi qui eventuali considerazioni aggiuntive su sicurezza e gestione ruoli..."
+                    rows="5"
+                ></textarea>
+            </div>
+
+            <div class="section-controls">
+                <button class="btn btn-secondary" onclick="prevSection()">
+                    ← Sezione Precedente
+                </button>
+                <div class="completion-status" id="completion-8">
+                    Risposte inserite: 0/5
+                </div>
+                <div class="section-actions">
+                    <button class="btn btn-primary" onclick="sendSection(8)" id="send-btn-8">
+                        📤 Invia Sezione 8
+                    </button>
+                    <button class="btn btn-secondary" onclick="nextSection()">
+                        Prossima Sezione →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status invio sezione -->
+            <div id="send-status-8" class="send-status" style="display: none;">
+            </div>
+        </div>
+
+        <!-- ===============================
+             SEZIONE 9: UX/UI DESIGN
+             =============================== -->
+        <div class="section" id="section-9">
+            <div class="section-header">
+                <h2 class="section-title">🎨 Design e Esperienza Utente</h2>
+                <p class="section-subtitle">Scopri l'approccio visivo e di usabilità proposto per il sistema</p>
+            </div>
+
+            <div class="explanation">
+                <h3>Perché il design è importante in un sistema gestionale?</h3>
+                <p>
+                    Un sistema che viene usato tutti i giorni da persone diverse deve essere 
+                    <strong>facile da capire e piacevole da usare</strong>. Se l'interfaccia è confusa 
+                    o complicata, le persone perdono tempo, fanno errori, e alla fine non vogliono più usarla. 
+                    Un buon design non è solo "bello da vedere", ma soprattutto funzionale e intuitivo.
+                </p>
+
+                <h3>🎯 Principi di Design del Sistema</h3>
+                <p>
+                    Il sistema è progettato seguendo un approccio <strong>professionale e ordinato</strong>:
+                </p>
+                <ul>
+                    <li><strong>Geometrico e squadrato:</strong> Forme nette e precise che trasmettono serietà e affidabilità</li>
+                    <li><strong>Colori coordinati:</strong> Una palette specifica che crea coerenza visiva in tutto il sistema</li>
+                    <li><strong>Organizzazione chiara:</strong> Ogni cosa ha il suo posto e le funzioni simili sono raggruppate insieme</li>
+                    <li><strong>Essenziale ma curato:</strong> Niente fronzoli inutili, ma attenzione ai dettagli che migliorano l'uso quotidiano</li>
+                </ul>
+
+                <h3>🎨 Schema Colori e Identità Visiva</h3>
+                <p>
+                    Il sistema utilizza una <strong>palette di colori coordinata</strong>:
+                </p>
+                <ul>
+                    <li><strong>Verde petrolio:</strong> Per i pulsanti principali e le sezioni importanti</li>
+                    <li><strong>Grigio neutro:</strong> Per gli sfondi e le aree secondarie</li>
+                    <li><strong>Verde scuro:</strong> Per i testi principali, leggibile e professionale</li>
+                    <li><strong>Rosso vibrante:</strong> Solo per le notifiche urgenti e gli avvisi importanti</li>
+                </ul>
+                <p>
+                    Questi colori sono scelti per essere <strong>leggibili su qualsiasi schermo</strong> 
+                    e per non affaticare la vista durante l'uso prolungato.
+                </p>
+
+                <h3>📱 Design Mobile-First</h3>
+                <p>
+                    Il sistema è progettato <strong>prima per gli smartphone</strong>, poi adattato ai computer. 
+                    Questo significa che:
+                </p>
+                <ul>
+                    <li>Gli allenatori possono usarlo comodamente dal telefono durante gli allenamenti</li>
+                    <li>La segreteria può consultarlo anche dal tablet quando non è alla scrivania</li>
+                    <li>Tutti i pulsanti e i menu sono della dimensione giusta per essere toccati con il dito</li>
+                    <li>Il testo è sempre leggibile anche su schermi piccoli</li>
+                </ul>
+
+                <h3>🔍 Usabilità e Facilità d'Uso</h3>
+                <p>
+                    <strong>Navigazione intuitiva:</strong> Le sezioni principali sono sempre visibili 
+                    e si capisce immediatamente dove si trova quello che si cerca.
+                </p>
+                <p>
+                    <strong>Feedback immediato:</strong> Quando si clicca un pulsante o si compila un campo, 
+                    il sistema risponde subito, così si capisce che l'azione è stata registrata.
+                </p>
+                <p>
+                    <strong>Tolleranza agli errori:</strong> Se si sbaglia qualcosa, il sistema avvisa 
+                    in modo chiaro cosa va corretto, senza essere aggressivo o confuso.
+                </p>
+
+                <h3>♿ Accessibilità per Tutti</h3>
+                <p>
+                    Il design tiene conto di persone con diverse abilità:
+                </p>
+                <ul>
+                    <li><strong>Contrasti elevati:</strong> I testi sono sempre ben leggibili</li>
+                    <li><strong>Dimensioni appropriate:</strong> Pulsanti e link abbastanza grandi</li>
+                    <li><strong>Struttura logica:</strong> L'organizzazione delle informazioni segue un ordine sensato</li>
+                    <li><strong>Linguaggio semplice:</strong> Etichette e messaggi in italiano chiaro</li>
+                </ul>
+
+                <h3>⚡ Prestazioni e Velocità</h3>
+                <p>
+                    Il sistema è progettato per essere <strong>veloce e reattivo</strong>:
+                </p>
+                <ul>
+                    <li>Le pagine si caricano rapidamente anche con connessioni lente</li>
+                    <li>Le ricerche sono immediate perché lavorano sui dati già caricati</li>
+                    <li>Non ci sono animazioni inutili che rallentano l'uso</li>
+                    <li>Il sistema funziona bene anche su dispositivi meno potenti</li>
+                </ul>
+            </div>
+
+            <div class="questions-container">
+                <h3 class="questions-title">💭 Domande di Valutazione</h3>
+                
+                <div class="question-block">
+                    <label class="question-label" for="question-9-1">
+                        1. Come trovate attualmente l'usabilità degli strumenti digitali che utilizzate nella vostra scuola calcio?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-9-1" 
+                        placeholder="Facilità d'uso, chiarezza dell'interfaccia, velocità di apprendimento per nuovi utenti..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-9-2">
+                        2. Che dispositivi utilizzate più frequentemente per le attività gestionali?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-9-2" 
+                        placeholder="Computer fissi, portatili, tablet, smartphone... e per quali attività usate ciascuno..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-9-3">
+                        3. Ci sono persone nel vostro staff che hanno difficoltà con la tecnologia?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-9-3" 
+                        placeholder="Livelli di competenza diversi, esigenze particolari, cosa renderebbe più facile l'uso per tutti..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-9-4">
+                        4. Che importanza date all'aspetto visivo e alla professionalità dei documenti che producete?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-9-4" 
+                        placeholder="Immagine verso le famiglie, coerenza visiva, standard di presentazione che preferite..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-9-5">
+                        5. Avete mai ricevuto feedback dalle famiglie sull'organizzazione o la chiarezza della vostra comunicazione?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-9-5" 
+                        placeholder="Commenti su documenti, procedure, facilità di comprensione, suggerimenti ricevuti..."
+                        rows="4"
+                    ></textarea>
+                </div>
+            </div>
+
+            <div class="comments-section">
+                <h3 class="comments-title">📝 Osservazioni Aggiuntive</h3>
+                <p class="comments-description">
+                    Usa questo spazio per qualsiasi riflessione, dubbio o idea non coperta dalle domande precedenti
+                </p>
+                <textarea 
+                    class="question-input" 
+                    id="comments-9" 
+                    placeholder="Scrivi qui eventuali considerazioni aggiuntive su design e esperienza utente..."
+                    rows="5"
+                ></textarea>
+            </div>
+
+            <div class="section-controls">
+                <button class="btn btn-secondary" onclick="prevSection()">
+                    ← Sezione Precedente
+                </button>
+                <div class="completion-status" id="completion-9">
+                    Risposte inserite: 0/5
+                </div>
+                <div class="section-actions">
+                    <button class="btn btn-primary" onclick="sendSection(9)" id="send-btn-9">
+                        📤 Invia Sezione 9
+                    </button>
+                    <button class="btn btn-secondary" onclick="nextSection()">
+                        Prossima Sezione →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status invio sezione -->
+            <div id="send-status-9" class="send-status" style="display: none;">
+            </div>
+        </div>
+
+        <!-- ===============================
+             SEZIONE 10: IMPLEMENTAZIONE
+             =============================== -->
+        <div class="section" id="section-10">
+            <div class="section-header">
+                <h2 class="section-title">⚙️ Implementazione e Aspetti Tecnici</h2>
+                <p class="section-subtitle">Scopri come viene realizzato e mantenuto il sistema nel tempo</p>
+            </div>
+
+            <div class="explanation">
+                <h3>Come viene costruito tecnicamente il sistema?</h3>
+                <p>
+                    Dietro l'interfaccia semplice che vedranno gli utenti, c'è una struttura tecnica 
+                    ben organizzata che garantisce che tutto funzioni correttamente, velocemente e in sicurezza. 
+                    Questa sezione spiega come il sistema viene costruito, mantenuto e protetto nel tempo.
+                </p>
+
+                <h3>🗂️ Organizzazione dei Dati</h3>
+                <p>
+                    Tutti i dati sono organizzati in <strong>fogli Google separati e specializzati</strong>:
+                </p>
+                <ul>
+                    <li><strong>Database Atleti:</strong> Tutte le informazioni degli iscritti</li>
+                    <li><strong>Database Staff:</strong> Dati di allenatori e personale</li>
+                    <li><strong>Database Squadre:</strong> Organizzazione delle rose</li>
+                    <li><strong>Registro Pagamenti:</strong> Storico di tutte le transazioni</li>
+                    <li><strong>Registro Presenze:</strong> Chi era presente a ogni allenamento</li>
+                    <li><strong>Area Temporanea:</strong> Per le pre-iscrizioni in attesa</li>
+                    <li><strong>Registri di Sistema:</strong> Per tenere traccia di errori e modifiche</li>
+                </ul>
+                <p>
+                    Questa organizzazione garantisce che ogni tipo di dato abbia il suo posto 
+                    e che sia facile trovare e modificare le informazioni quando serve.
+                </p>
+
+                <h3>🚀 Ottimizzazione delle Prestazioni</h3>
+                <p>
+                    Per garantire che il sistema sia sempre veloce, viene utilizzata una strategia chiamata 
+                    <strong>"Carica Una Volta, Cerca Molte"</strong>:
+                </p>
+                <ul>
+                    <li>Quando si apre il sistema, tutti i dati vengono caricati una sola volta</li>
+                    <li>Le ricerche funzionano su questi dati già caricati, quindi sono istantanee</li>
+                    <li>Solo quando si modificano i dati, il sistema si collega ai server per salvare</li>
+                    <li>Questo rende l'uso quotidiano molto più fluido e reattivo</li>
+                </ul>
+
+                <h3>💾 Sistema di Backup Automatico</h3>
+                <p>
+                    La sicurezza dei dati è garantita da un <strong>sistema di backup a più livelli</strong>:
+                </p>
+                <ul>
+                    <li><strong>Backup giornalieri automatici:</strong> Ogni notte, il sistema salva una copia di tutti i dati</li>
+                    <li><strong>Backup settimanali:</strong> Una volta a settimana, viene creata una copia di riserva più completa</li>
+                    <li><strong>Backup mensili:</strong> Una volta al mese, viene archiviata una versione completa del sistema</li>
+                    <li><strong>Backup manuali:</strong> L'amministratore può creare copie aggiuntive quando necessario</li>
+                </ul>
+                <p>
+                    I backup vengono conservati per periodi diversi: quelli giornalieri per 2 settimane, 
+                    quelli settimanali per 2 mesi, quelli mensili per 1 anno.
+                </p>
+
+                <h3>🔧 Manutenzione e Aggiornamenti</h3>
+                <p>
+                    Il sistema è progettato per <strong>richiedere poca manutenzione</strong>:
+                </p>
+                <ul>
+                    <li><strong>Aggiornamenti automatici:</strong> Google si occupa della manutenzione di base dei suoi servizi</li>
+                    <li><strong>Controlli automatici:</strong> Il sistema controlla da solo se ci sono problemi e li segnala</li>
+                    <li><strong>Pulizia automatica:</strong> I file temporanei e i backup vecchi vengono rimossi automaticamente</li>
+                    <li><strong>Registri di attività:</strong> Ogni azione viene registrata per poter identificare eventuali problemi</li>
+                </ul>
+
+                <h3>🛡️ Protezione dagli Errori</h3>
+                <p>
+                    Il sistema include diversi meccanismi per <strong>prevenire e gestire gli errori</strong>:
+                </p>
+                <ul>
+                    <li><strong>Validazione dei dati:</strong> Prima di salvare, il sistema controlla che i dati siano corretti</li>
+                    <li><strong>Gestione degli errori:</strong> Se qualcosa va storto, l'utente riceve un messaggio chiaro</li>
+                    <li><strong>Recupero automatico:</strong> In caso di interruzioni, il sistema riprende da dove si era fermato</li>
+                    <li><strong>Registrazione problemi:</strong> Tutti gli errori vengono registrati per poter essere risolti</li>
+                </ul>
+
+                <h3>📈 Monitoraggio e Controllo</h3>
+                <p>
+                    L'amministratore ha a disposizione strumenti per <strong>monitorare il sistema</strong>:
+                </p>
+                <ul>
+                    <li>Quante persone usano il sistema e quando</li>
+                    <li>Quali funzioni vengono utilizzate di più</li>
+                    <li>Se ci sono errori ricorrenti da risolvere</li>
+                    <li>Lo stato dei backup e della sicurezza</li>
+                </ul>
+
+                <h3>🔄 Facilità di Evoluzione</h3>
+                <p>
+                    Il sistema è costruito in modo <strong>modulare</strong>, il che significa che:
+                </p>
+                <ul>
+                    <li>Si possono aggiungere nuove funzioni senza dover rifare tutto</li>
+                    <li>Si possono modificare parti specifiche senza influenzare il resto</li>
+                    <li>È possibile adattarlo alle esigenze che cambiano nel tempo</li>
+                    <li>La manutenzione è più semplice perché ogni parte ha uno scopo specifico</li>
+                </ul>
+            </div>
+
+            <div class="questions-container">
+                <h3 class="questions-title">💭 Domande di Valutazione</h3>
+                
+                <div class="question-block">
+                    <label class="question-label" for="question-10-1">
+                        1. Come gestite attualmente il backup e la sicurezza dei vostri dati informatici?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-10-1" 
+                        placeholder="Procedure di salvataggio, frequenza backup, dove conservate i dati, misure di sicurezza..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-10-2">
+                        2. Chi si occupa della manutenzione tecnica e degli aggiornamenti dei vostri sistemi informatici?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-10-2" 
+                        placeholder="Persona interna, consulente esterno, azienda specializzata, come è organizzata la gestione tecnica..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-10-3">
+                        3. Avete mai avuto problemi tecnici che hanno compromesso il vostro lavoro quotidiano?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-10-3" 
+                        placeholder="Guasti, perdite di dati, malfunzionamenti, come li avete risolti, quanto tempo hanno richiesto..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-10-4">
+                        4. Che livello di autonomia tecnica ha il vostro staff per risolvere problemi informatici?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-10-4" 
+                        placeholder="Competenze interne, cosa riuscite a gestire da soli, quando dovete chiedere aiuto esterno..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-10-5">
+                        5. Quanto è importante per voi avere un sistema che richieda poca manutenzione tecnica?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-10-5" 
+                        placeholder="Priorità rispetto ad altri aspetti, risorse disponibili per la gestione tecnica, preferenze..."
+                        rows="3"
+                    ></textarea>
+                </div>
+            </div>
+
+            <div class="comments-section">
+                <h3 class="comments-title">📝 Osservazioni Aggiuntive</h3>
+                <p class="comments-description">
+                    Usa questo spazio per qualsiasi riflessione, dubbio o idea non coperta dalle domande precedenti
+                </p>
+                <textarea 
+                    class="question-input" 
+                    id="comments-10" 
+                    placeholder="Scrivi qui eventuali considerazioni aggiuntive sull'implementazione e aspetti tecnici..."
+                    rows="5"
+                ></textarea>
+            </div>
+
+            <div class="section-controls">
+                <button class="btn btn-secondary" onclick="prevSection()">
+                    ← Sezione Precedente
+                </button>
+                <div class="completion-status" id="completion-10">
+                    Risposte inserite: 0/5
+                </div>
+                <div class="section-actions">
+                    <button class="btn btn-primary" onclick="sendSection(10)" id="send-btn-10">
+                        📤 Invia Sezione 10
+                    </button>
+                    <button class="btn btn-secondary" onclick="nextSection()">
+                        Sezione Successiva →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status invio sezione -->
+            <div id="send-status-10" class="send-status" style="display: none;">
+            </div>
+        </div>
+
+        <!-- ===============================
+             SEZIONE 11: FUNZIONALITÀ EXTRA
+             =============================== -->
+        <div class="section" id="section-11">
+            <div class="section-header">
+                <h2 class="section-title">💡 Funzionalità Aggiuntive e Suggerimenti</h2>
+                <p class="section-subtitle">Proponi idee e funzionalità non previste nel progetto originale</p>
+            </div>
+
+            <div class="explanation">
+                <h3>Spazio per le tue idee innovative</h3>
+                <p>
+                    Il capitolato che hai esplorato nelle sezioni precedenti è molto completo, 
+                    ma ogni scuola calcio ha le sue particolarità e esigenze specifiche. 
+                    Questa sezione è dedicata alle <strong>tue idee e suggerimenti</strong> 
+                    per funzionalità aggiuntive che potrebbero essere utili nella tua realtà.
+                </p>
+
+                <h3>💭 Come utilizzare questa sezione</h3>
+                <p>
+                    Le domande qui sotto ti aiuteranno a riflettere su aspetti non coperti dal progetto: 
+                    funzionalità mancanti, miglioramenti possibili, integrazioni con altri sistemi, 
+                    o idee completamente nuove che potrebbero rendere il sistema più utile 
+                    per la tua specifica organizzazione.
+                </p>
+                <p>
+                    <strong>Non ci sono limiti o vincoli:</strong> puoi proporre qualsiasi tipo di funzionalità, 
+                    dalla più semplice alla più innovativa. Ogni suggerimento è prezioso per capire 
+                    come rendere il sistema più aderente alle reali esigenze delle scuole calcio.
+                </p>
+            </div>
+
+            <div class="questions-container">
+                <h3 class="questions-title">💭 Domande di Valutazione</h3>
+                
+                <div class="question-block">
+                    <label class="question-label" for="question-11-1">
+                        1. Ci sono funzionalità che vorresti nel sistema ma che non hai trovato nelle sezioni precedenti?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-11-1" 
+                        placeholder="Descrivi funzionalità specifiche che ti servirebbero ma che non sono state menzionate..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-11-2">
+                        2. Che tipo di comunicazioni o notifiche automatiche potrebbero essere utili nella vostra organizzazione?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-11-2" 
+                        placeholder="Promemoria automatici, notifiche per scadenze, comunicazioni ai genitori, aggiornamenti per lo staff..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-11-3">
+                        3. Utilizzate altri software o piattaforme che potrebbero integrarsi utilmente con questo sistema?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-11-3" 
+                        placeholder="Sistemi di pagamento, piattaforme di comunicazione, software contabili, app federali..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-11-4">
+                        4. Ci sono reportistiche o statistiche che vorreste poter generare automaticamente?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-11-4" 
+                        placeholder="Report presenze, analisi pagamenti, statistiche iscrizioni, bilanci per categoria..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="question-block">
+                    <label class="question-label" for="question-11-5">
+                        5. Immaginando il sistema tra qualche anno, che evoluzioni o miglioramenti ti piacerebbe vedere?
+                    </label>
+                    <textarea 
+                        class="question-input" 
+                        id="question-11-5" 
+                        placeholder="Visione a lungo termine, funzionalità innovative, integrazioni future che potrebbero essere interessanti..."
+                        rows="4"
+                    ></textarea>
+                </div>
+            </div>
+
+            <div class="comments-section">
+                <h3 class="comments-title">📝 Osservazioni Aggiuntive</h3>
+                <p class="comments-description">
+                    Usa questo spazio per qualsiasi riflessione, dubbio o idea non coperta dalle domande precedenti
+                </p>
+                <textarea 
+                    class="question-input" 
+                    id="comments-11" 
+                    placeholder="Scrivi qui eventuali considerazioni aggiuntive su funzionalità innovative..."
+                    rows="5"
+                ></textarea>
+            </div>
+
+            <div class="section-controls">
+                <button class="btn btn-secondary" onclick="prevSection()">
+                    ← Sezione Precedente
+                </button>
+                <div class="completion-status" id="completion-11">
+                    Risposte inserite: 0/5
+                </div>
+                <div class="section-actions">
+                    <button class="btn btn-primary" onclick="sendSection(11)" id="send-btn-11">
+                        📤 Invia Sezione 11
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status invio sezione -->
+            <div id="send-status-11" class="send-status" style="display: none;">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ===============================
+           JAVASCRIPT CORE FUNCTIONALITY
+           =============================== */
+
+        // Variabili globali
+        let currentSection = 1;
+        const totalSections = 11;
+        let sectionData = {};
+
+        // Inizializzazione
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSavedData();
+            updateProgress();
+            bindEventListeners();
+            updateCompletionStatus(1);
+            
+            // Inizializza accordion (navigazione chiusa, istruzioni aperte di default)
+            toggleAccordion('info-accordion'); // Apri le istruzioni
+        });
+
+        // ===============================
+        // GESTIONE ACCORDION
+        // ===============================
+
+        function toggleAccordion(accordionId) {
+            const accordion = document.getElementById(accordionId);
+            const isOpen = accordion.classList.contains('open');
+            
+            if (isOpen) {
+                accordion.classList.remove('open');
+            } else {
+                accordion.classList.add('open');
+            }
+        }
+
+        // ===============================
+        // SISTEMA DI NAVIGAZIONE
+        // ===============================
+
+        function showSection(sectionNumber) {
+            // Nascondi tutte le sezioni
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Rimuovi active da tutti i tab
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Mostra la sezione selezionata
+            const targetSection = document.getElementById(`section-${sectionNumber}`);
+            const targetTab = document.querySelector(`[data-section="${sectionNumber}"]`);
+            
+            if (targetSection && targetTab) {
+                targetSection.classList.add('active');
+                targetTab.classList.add('active');
+                currentSection = sectionNumber;
+                updateProgress();
+                updateCompletionStatus(sectionNumber);
+            }
+        }
+
+        function nextSection() {
+            if (currentSection < totalSections) {
+                showSection(currentSection + 1);
+            }
+        }
+
+        function prevSection() {
+            if (currentSection > 1) {
+                showSection(currentSection - 1);
+            }
+        }
+
+        // ===============================
+        // GESTIONE FORM E SALVATAGGIO
+        // ===============================
+
+        function bindEventListeners() {
+            // Navigation tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const sectionNumber = parseInt(this.dataset.section);
+                    showSection(sectionNumber);
+                });
+            });
+
+            // Form inputs con salvataggio automatico
+            document.querySelectorAll('.question-input').forEach(input => {
+                input.addEventListener('input', function() {
+                    saveFormData();
+                    markFieldAsCompleted(this);
+                    updateCompletionStatus(currentSection);
+                });
+
+                // Ripristina lo stato visivo se il campo ha contenuto
+                if (input.value && input.value.trim()) {
+                    markFieldAsCompleted(input);
+                }
+            });
+        }
+
+        function markFieldAsCompleted(field) {
+            if (field.value.trim().length > 0) {
+                field.classList.add('filled');
+            } else {
+                field.classList.remove('filled');
+            }
+        }
+
+        function saveFormData() {
+            const formData = {};
+            
+            // Salva tutte le risposte
+            document.querySelectorAll('.question-input').forEach(input => {
+                formData[input.id] = input.value;
+            });
+            
+            localStorage.setItem('capitolato_validator_data', JSON.stringify(formData));
+        }
+
+        function loadSavedData() {
+            const savedData = localStorage.getItem('capitolato_validator_data');
+            if (savedData) {
+                const formData = JSON.parse(savedData);
+                
+                Object.keys(formData).forEach(fieldId => {
+                    const field = document.getElementById(fieldId);
+                    if (field) {
+                        field.value = formData[fieldId];
+                        markFieldAsCompleted(field);
+                    }
+                });
+            }
+        }
+
+        // ===============================
+        // PROGRESS TRACKING
+        // ===============================
+
+        function updateProgress() {
+            const completedSections = countCompletedSections();
+            const progressPercentage = (completedSections / totalSections) * 100;
+            
+            document.getElementById('progressFill').style.width = progressPercentage + '%';
+        }
+
+        function countCompletedSections() {
+            let completed = 0;
+            
+            for (let i = 1; i <= totalSections; i++) {
+                if (isSectionCompleted(i)) {
+                    completed++;
+                    // Aggiungi visual indicator al tab
+                    const tab = document.querySelector(`[data-section="${i}"]`);
+                    if (tab) tab.classList.add('completed');
+                }
+            }
+            
+            return completed;
+        }
+
+        function isSectionCompleted(sectionNumber) {
+            const sections = {
+                1: ['question-1-1', 'question-1-2', 'question-1-3', 'question-1-4', 'question-1-5'],
+                2: ['question-2-1', 'question-2-2', 'question-2-3', 'question-2-4', 'question-2-5'],
+                3: ['question-3-1', 'question-3-2', 'question-3-3', 'question-3-4', 'question-3-5'],
+                4: ['question-4-1', 'question-4-2', 'question-4-3', 'question-4-4', 'question-4-5'],
+                5: ['question-5-1', 'question-5-2', 'question-5-3', 'question-5-4', 'question-5-5'],
+                6: ['question-6-1', 'question-6-2', 'question-6-3', 'question-6-4', 'question-6-5'],
+                7: ['question-7-1', 'question-7-2', 'question-7-3', 'question-7-4', 'question-7-5'],
+                8: ['question-8-1', 'question-8-2', 'question-8-3', 'question-8-4', 'question-8-5'],
+                9: ['question-9-1', 'question-9-2', 'question-9-3', 'question-9-4', 'question-9-5'],
+                10: ['question-10-1', 'question-10-2', 'question-10-3', 'question-10-4', 'question-10-5'],
+                11: ['question-11-1', 'question-11-2', 'question-11-3', 'question-11-4', 'question-11-5']
+            };
+            
+            if (sections[sectionNumber]) {
+                let answered = 0;
+                sections[sectionNumber].forEach(questionId => {
+                    const field = document.getElementById(questionId);
+                    if (field && field.value.trim().length > 0) {
+                        answered++;
+                    }
+                });
+                return answered >= 3; // Consideriamo completa se almeno 3/5 domande hanno risposta
+            }
+            
+            return false;
+        }
+
+        function updateCompletionStatus(sectionNumber) {
+            const sections = {
+                1: ['question-1-1', 'question-1-2', 'question-1-3', 'question-1-4', 'question-1-5'],
+                2: ['question-2-1', 'question-2-2', 'question-2-3', 'question-2-4', 'question-2-5'],
+                3: ['question-3-1', 'question-3-2', 'question-3-3', 'question-3-4', 'question-3-5'],
+                4: ['question-4-1', 'question-4-2', 'question-4-3', 'question-4-4', 'question-4-5'],
+                5: ['question-5-1', 'question-5-2', 'question-5-3', 'question-5-4', 'question-5-5'],
+                6: ['question-6-1', 'question-6-2', 'question-6-3', 'question-6-4', 'question-6-5'],
+                7: ['question-7-1', 'question-7-2', 'question-7-3', 'question-7-4', 'question-7-5'],
+                8: ['question-8-1', 'question-8-2', 'question-8-3', 'question-8-4', 'question-8-5'],
+                9: ['question-9-1', 'question-9-2', 'question-9-3', 'question-9-4', 'question-9-5'],
+                10: ['question-10-1', 'question-10-2', 'question-10-3', 'question-10-4', 'question-10-5'],
+                11: ['question-11-1', 'question-11-2', 'question-11-3', 'question-11-4', 'question-11-5']
+            };
+            
+            if (sections[sectionNumber]) {
+                let answered = 0;
+                sections[sectionNumber].forEach(questionId => {
+                    const field = document.getElementById(questionId);
+                    if (field && field.value.trim().length > 0) {
+                        answered++;
+                    }
+                });
+                
+                const statusElement = document.getElementById(`completion-${sectionNumber}`);
+                if (statusElement) {
+                    statusElement.textContent = `Risposte inserite: ${answered}/5`;
+                }
+            }
+        }
+
+        // ===============================
+        // INVIO DATI A GOOGLE SHEETS - SEZIONE PER SEZIONE
+        // ===============================
+
+        // URL del Google Apps Script Web App
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwKpnPtl-boFKTblNchO2wAEV0fFw-dZXA92B2iP_HGZCc7JH1YoBW30BTdmogUyj-_/exec';
+
+        async function sendSection(sectionNumber) {
+            const sendBtn = document.getElementById(`send-btn-${sectionNumber}`);
+            const statusDiv = document.getElementById(`send-status-${sectionNumber}`);
+            
+            // Disabilita il pulsante durante l'invio
+            sendBtn.disabled = true;
+            sendBtn.textContent = '📤 Invio in corso...';
+            
+            try {
+                // Prepara i dati della sezione specifica
+                const savedData = localStorage.getItem('capitolato_validator_data');
+                const formData = savedData ? JSON.parse(savedData) : {};
+                
+                // Filtra solo i dati della sezione corrente
+                const sectionData = {};
+                
+                // Aggiungi le 5 domande della sezione
+                for (let i = 1; i <= 5; i++) {
+                    const questionId = `question-${sectionNumber}-${i}`;
+                    sectionData[questionId] = formData[questionId] || '';
+                }
+                
+                // Aggiungi il campo commenti della sezione
+                const commentsId = `comments-${sectionNumber}`;
+                sectionData[commentsId] = formData[commentsId] || '';
+                
+                // Conta le risposte fornite in questa sezione
+                const answeredCount = Object.values(sectionData).filter(val => val && val.trim().length > 0).length;
+                
+                // Prepara l'oggetto dati strutturato per la sezione
+                const validationData = {
+                    timestamp: new Date().toISOString(),
+                    school_name: 'Giocosport Scuola Calcio',
+                    section_number: sectionNumber,
+                    section_answers: answeredCount,
+                    section_title: getSectionTitle(sectionNumber),
+                    ...sectionData
+                };
+                
+                // Invia a Google Sheets
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    mode: 'no-cors', // Necessario per Google Apps Script
+                    body: JSON.stringify(validationData)
+                });
+                
+                // Con no-cors non possiamo leggere la risposta, ma se arriviamo qui l'invio è andato a buon fine
+                showSectionSendStatus(sectionNumber, `✅ Sezione ${sectionNumber} inviata!<br>Risposte fornite: ${answeredCount}`, 'success');
+                sendBtn.textContent = '✅ Inviata';
+                
+            } catch (error) {
+                console.error('Errore invio sezione:', error);
+                showSectionSendStatus(sectionNumber, '❌ Errore durante l\'invio. Verifica la connessione e riprova.', 'error');
+                sendBtn.disabled = false;
+                sendBtn.textContent = `📤 Invia Sezione ${sectionNumber}`;
+            }
+        }
+
+        function getSectionTitle(sectionNumber) {
+            const titles = {
+                1: 'Obiettivi e Benefici',
+                2: 'Architettura Tecnica',
+                3: 'Gestione Iscrizioni',
+                4: 'Operazioni Amministrative',
+                5: 'Gestione Sportiva',
+                6: 'Strumenti Allenatori',
+                7: 'Gestione Fiscale',
+                8: 'Sicurezza e Ruoli',
+                9: 'UX/UI Design',
+                10: 'Implementazione',
+                11: 'Funzionalità Extra'
+            };
+            return titles[sectionNumber] || `Sezione ${sectionNumber}`;
+        }
+
+        function showSectionSendStatus(sectionNumber, message, type) {
+            const statusDiv = document.getElementById(`send-status-${sectionNumber}`);
+            statusDiv.innerHTML = message;
+            statusDiv.style.display = 'block';
+            
+            if (type === 'success') {
+                statusDiv.style.backgroundColor = '#d4edda';
+                statusDiv.style.borderColor = '#c3e6cb';
+                statusDiv.style.color = '#155724';
+            } else if (type === 'error') {
+                statusDiv.style.backgroundColor = '#f8d7da';
+                statusDiv.style.borderColor = '#f5c6cb';
+                statusDiv.style.color = '#721c24';
+            }
+        }
+
+        function exportData() {
+            const savedData = localStorage.getItem('capitolato_validator_data');
+            if (savedData) {
+                const blob = new Blob([savedData], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'validazione_capitolato.json';
+                a.click();
+                URL.revokeObjectURL(url);
+            } else {
+                alert('Non ci sono dati da esportare.');
+            }
+        }
+
+        function clearAllData() {
+            if (confirm('Sei sicuro di voler cancellare tutti i dati inseriti?')) {
+                localStorage.removeItem('capitolato_validator_data');
+                location.reload();
+            }
+        }
+
+        // ===============================
+        // KEYBOARD SHORTCUTS
+        // ===============================
+
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case 'ArrowLeft':
+                        e.preventDefault();
+                        prevSection();
+                        break;
+                    case 'ArrowRight':
+                        e.preventDefault();
+                        nextSection();
+                        break;
+                    case 's':
+                        e.preventDefault();
+                        saveFormData();
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
